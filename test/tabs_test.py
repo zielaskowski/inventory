@@ -4,16 +4,18 @@ testing functions from app/tabs.py
 """
 
 import importlib
+import os
 from unittest.mock import mock_open, patch
 
 import pandas as pd
 import pytest
 
-from app import common
+from app import common, import_dat
 from app.common import tab_cols
 from app.error import SqlTabError, VimdiffSelError
+from app.import_dat import bom_import
 from app.manufacturers import align_other_cols
-from app.tabs import ASCII_txt, NA_rows
+from app.tabs import ASCII_txt, NA_rows, tab_info
 from app.vimdiff import vimdiff_selection
 from conf import config as conf
 
@@ -58,6 +60,30 @@ def test_NA_rows1(capsys):  # pylint: disable=invalid-name
     assert "5" in out.lower()
     assert "30" in out.lower()
     assert "none" in out.lower()
+
+
+def test_template_export(cli, tmpdir, db_setup):
+    """test template exporting"""
+    for fmt, fmt_conf in conf.import_format.items():
+        file_ext = fmt_conf.get("file_ext", [])
+        ext = "xlsx" if "xlsx" in file_ext else "csv"
+
+        base = str(tmpdir.join("template"))
+        args = cli.parse_args(["bom", "--template", base, "-F", fmt])
+        bom_import(args)
+
+        path = f"{base}_{fmt}.{ext}"
+        assert os.path.isfile(path)
+
+        read = pd.read_excel if ext == "xlsx" else pd.read_csv
+        template = read(path)
+        assert template.empty, "template must have header only"
+
+        # BOM columns mapped back to source names via 'cols'
+        src_of = {dest: src for src, dest in fmt_conf.get("cols", {}).items()}
+        expected = [src_of.get(c, c) for c in tab_info("BOM", silent=True)]
+        assert list(template.columns) == expected
+        assert len(expected) == len(set(expected)), "duplicate template columns"
 
 
 def test_tab_cols1(monkeypatch, tmpdir):

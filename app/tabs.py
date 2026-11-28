@@ -548,16 +548,13 @@ def tab_info(tab: str, silent: bool = False) -> list[str]:
 
 def tab_template(tab: str, args: Namespace) -> None:
     """save csv or xls template to a file"""
-    cols = pd.Series(tab_info(tab=tab, silent=True)).to_list()
-    cols_def = conf.import_format[args.format].get("cols", {})
-    if cols_def:
-        # replace columns with format specific
-        def key_or_value(c: str) -> str:
-            if c in cols_def.values():
-                return next(k for k, v in cols_def.items() if v == c)
-            return c
-
-        cols = [key_or_value(c) for c in cols]
+    # reverse dictionary (so sql columns become keys)
+    src_of = {
+        dest: src
+        for src, dest in conf.import_format[args.format].get("cols", {}).items()
+    }
+    # replace sql columns with format specific if exists
+    cols = [src_of.get(c, c) for c in tab_info(tab=tab, silent=True)]
     tmp = pd.DataFrame(columns=pd.Index(cols))
     file_format = conf.import_format[args.format].get("file_ext", "")
     if "xlsx" in file_format:

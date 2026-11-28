@@ -33,7 +33,7 @@ def stock_import(args: Namespace) -> None:
     if args.info:
         tab_info(tab="STOCK")
         return
-    if args.csv_template:
+    if args.template:
         tab_template(args=args, tab="STOCK")
         return
     if args.export or args.fzf:
@@ -57,7 +57,7 @@ def shop_import(args: Namespace) -> None:
     if args.info:
         tab_info(tab="SHOP")
         return
-    if args.csv_template:
+    if args.template:
         tab_template(args=args, tab="SHOP")
         return
     if args.export:
@@ -84,7 +84,7 @@ def bom_import(args: Namespace) -> None:
     if args.info:
         tab_info(tab="BOM")
         return
-    if args.csv_template:
+    if args.template:
         tab_template(args=args, tab="BOM")
         return
     if args.export:
@@ -104,15 +104,15 @@ def bom_import(args: Namespace) -> None:
         )
 
 
-def import_csv(file: str) -> pd.DataFrame:
+def import_csv(file: str, data_format: str) -> pd.DataFrame:
     """import csv using format described in config.py"""
-    msg.import_file(file)
+    msg.import_file(file, data_format)
     try:
         new_bom = pd.read_csv(
             file,
             **{
                 k: v
-                for k, v in conf.import_format["csv"].items()
+                for k, v in conf.import_format[data_format].items()
                 if k not in conf.IMPORT_FORMAT_SPECIAL_KEYS
             },
         )
@@ -125,19 +125,19 @@ def import_csv(file: str) -> pd.DataFrame:
     return new_bom.copy()
 
 
-def import_xls(file: str, file_format: str) -> pd.DataFrame:
+def import_xls(file: str, data_format: str) -> pd.DataFrame:
     """
     import excel using format described in config.py
     based on file source format provide args and kwargs
     of read_excel() function
     """
-    msg.import_file(file)
+    msg.import_file(file, data_format)
     try:
         new_bom = pd.read_excel(
             file,
             **{
                 k: v
-                for k, v in conf.import_format[file_format].items()
+                for k, v in conf.import_format[data_format].items()
                 if k not in conf.IMPORT_FORMAT_SPECIAL_KEYS
             },
         )
@@ -160,7 +160,7 @@ def import_file(args: Namespace, file: str) -> pd.DataFrame:
     """import files"""
     file_ext = conf.import_format[args.format].get("file_ext", "")
     if "csv" in file_ext:
-        return import_csv(file)
+        return import_csv(file, args.format)
     if "xls" in file_ext or "xlsx" in file_ext:
         return import_xls(file, args.format)
     msg.msg(

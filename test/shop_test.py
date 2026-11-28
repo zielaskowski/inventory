@@ -8,6 +8,7 @@ import pytest
 from app.import_dat import shop_import
 from app.sql import getDF, put
 from app.tabs import columns_align, find_alt_man, foreign_tabs, prepare_tab
+from conf import config
 from conf.config import DEV_MAN
 from inv import cli_parser
 
@@ -59,6 +60,7 @@ def test_shop_import_csv2(db_setup, tmpdir, cli):
         tab="SHOP",
         file=test.strpath,
         row_shift=10,
+        file_format=args.format
     )
     dat["date"] = "2025-06-01"
     for tab in foreign_tabs("SHOP") + ["SHOP"]:

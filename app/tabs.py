@@ -9,6 +9,7 @@ import re
 import sys
 from argparse import Namespace
 from datetime import date
+from typing import Any, Hashable
 
 import pandas as pd
 from pandas.core.dtypes.cast import NAType
@@ -60,6 +61,7 @@ def import_tab(dat: pd.DataFrame, tab: str, args: Namespace, file: str) -> None:
             tab=tab,
             file=file,
             row_shift=conf.import_format[args.format]["header"],
+            file_format=args.format,
         )
     except PrepareTabError as e:
         msg.msg(str(e))
@@ -72,7 +74,7 @@ def import_tab(dat: pd.DataFrame, tab: str, args: Namespace, file: str) -> None:
     dat = hash_tab(dat=dat)
 
     # align other cols before skipping data in incoming data
-    on_conflict =  {"action": "IGNORE"}
+    on_conflict = {"action": "IGNORE"}
     if not args.dont_align_columns:
         on_conflict = None  # will take default: UPDATE_SET
         existing_data = sql.getDF(
@@ -148,6 +150,7 @@ def prepare_tab(
     tab: str,
     file: str,
     row_shift: int,
+    file_format: str,
 ) -> pd.DataFrame:
     """
     prepares and check if data aligned with table.
@@ -168,18 +171,21 @@ def prepare_tab(
         )
         missing_cols = [c for c in missing_cols if c != conf.BOM_PROJECT]
         msg.project_as_filename()
-    # must after 'project' column creation, otherway possibly missing
+    # must be after 'project' column creation, other way possibly missing
     if any(missing_cols):
+        orig_cols = conf.import_format[file_format].get("cols", "")
+        if orig_cols:
+            missing_cols = [k for k, v in orig_cols.items() if v in missing_cols]
         raise PrepareTabError(tab, file, missing_cols)
 
     # clean text, leave only ASCII
-    # i.e. easyEDM writes manufactuere in Chinese in parenthesis
+    # i.e. easyEDM writes manufacturer in Chinese in parenthesis
     for c in dat.columns:
         if dat[c].dtype == "object":
             dat[c] = dat[c].apply(ASCII_txt)
 
     # remove rows with NA in must_cols
-    # must be afterASCII_txt, becouse it is possible to have only chinese in must_col
+    # must be after ASCII_txt, because it is possible to have only Chinese in must_col
     dat = NA_rows(dat, must_cols, nice_cols, row_shift)
 
     # and strip text
@@ -527,7 +533,7 @@ def scan_files(args) -> list[str]:
 
 
 def tab_info(tab: str, silent: bool = False) -> list[str]:
-    """diplay info about columns in BOM table"""
+    """display info about columns in BOM table"""
     try:
         must_col, nice_col = tab_cols(tab, all_cols=True)
     except SqlTabError as err:
@@ -541,11 +547,26 @@ def tab_info(tab: str, silent: bool = False) -> list[str]:
 
 
 def tab_template(tab: str, args: Namespace) -> None:
-    """save csv tempalete to a file"""
-    cols = pd.Series(tab_info(tab=tab, silent=True))
-    csv = pd.DataFrame(columns=cols)
-    csv.to_csv(args.csv_template, index=False)
-    msg.msg(f"template written to {args.csv_template}")
+    """save csv or xls template to a file"""
+    cols = pd.Series(tab_info(tab=tab, silent=True)).to_list()
+    cols_def = conf.import_format[args.format].get("cols", {})
+    if cols_def:
+        # replace columns with format specific
+        def key_or_value(c: str) -> str:
+            if c in cols_def.values():
+                return next(k for k, v in cols_def.items() if v == c)
+            return c
+
+        cols = [key_or_value(c) for c in cols]
+    tmp = pd.DataFrame(columns=pd.Index(cols))
+    file_format = conf.import_format[args.format].get("file_ext", "")
+    if "xlsx" in file_format:
+        tmp.to_excel(args.template + "_" + args.format + ".xlsx", index=False)
+        msg.msg(f"template written to {args.template}_{args.format}.xlsx")
+        return
+    # everything other
+    tmp.to_csv(args.template + "_" + args.format + ".csv", index=False)
+    msg.msg(f"template written to {args.template}_{args.format}.csv")
 
 
 def col_description() -> dict:

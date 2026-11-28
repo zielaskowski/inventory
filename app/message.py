@@ -23,12 +23,13 @@ class MessageHandler:  # pylint: disable=too-many-public-methods
         self.message.append(f"Creating new DB: {db_file}")
         self.__exec__(warning=True)
 
-    def import_file(self, file: str) -> None:
+    def import_file(self, file: str, data_format: str) -> None:
         """message method"""
         self.message.append("")
         self.message.append("*********************************************************")
         self.message.append("______Import_______")
         self.message.append(f"Importing file: {os.path.basename(file)}")
+        self.message.append(f"expected data format is '{data_format}'")
         self.__exec__()
 
     def reimport_missing_file(self) -> None:
@@ -105,7 +106,7 @@ class MessageHandler:  # pylint: disable=too-many-public-methods
         return False
 
     def inform_duplications(self, dup: pd.DataFrame) -> None:
-        """inform about possible manufacturer duplications"""
+        """inform about possible manufacturer duplication"""
         self.message.append(
             "Found devices with different manufacturer, possibly duplication."
         )
@@ -179,7 +180,7 @@ class MessageHandler:  # pylint: disable=too-many-public-methods
         """
         if empty projects and all_projects: no projects
         show all projects when user request
-        or matched projects when user abreviated
+        or matched projects when user abbreviated
         """
         if not project and not all_projects:
             self.message.append("No projects in BOM table")

@@ -101,11 +101,15 @@ class SqlCheckError(Exception):
         self.message = (
             "Wrong DB scheme in file '"
             + db_file
-            + "' or wrong sqlite file."
+            + "' or wrong sqlite file.\n"
             + "Problem with table '"
             + tab
             + "'."
         )
+        if foreign:
+            self.message += " FOREIGN key not DEFERRED."
+        if unique:
+            self.message += " UNIQUE key not defined."
         if (
             tab in ["MANUFACTURER", "ALTERNATIVE_MANUFACTURER", "audite", "LOG"]
             or foreign
@@ -114,10 +118,6 @@ class SqlCheckError(Exception):
             self.message += (
                 "\nConsider upgrading DB file with 'inv admin --sql_upgrade'"
             )
-        if foreign:
-            self.message += " FOREIGN key not DEFERRED."
-        if unique:
-            self.message += " UNIQUE key not defined."
         super().__init__(*args)
 
     def __str__(self) -> str:

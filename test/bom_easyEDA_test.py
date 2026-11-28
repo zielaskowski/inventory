@@ -27,7 +27,7 @@ def test_bom_import_easyEDA1(cli, db_setup, tmpdir):  # pylint: disable=invalid-
     raw = pd.read_csv(test)
     raw.to_excel(tmpdir.join("text.xls"), engine="openpyxl")
 
-    args = cli.parse_args(["bom", "-d", tmpdir.strpath])
+    args = cli.parse_args(["bom", "-d", tmpdir.strpath,"-F","easyEDA"])
     bom_import(args)
 
     exp = tmpdir.join("exp.csv")

@@ -253,6 +253,7 @@ def csvLCSC(row: pd.Series) -> pd.Series:  # pylint: disable=invalid-name
 #           NaN handling (Int64 do not have NaN)
 # 'func' - function performed on each row with pandas.apply()
 # 'file_ext' - file extension for file searching functions
+DEFAULT_IMPORT_FORMAT = 'csv_LCSC'
 import_format = {
     "LCSC": {
         "file_ext": ["xls", "xlsx"],

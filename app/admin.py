@@ -1,4 +1,4 @@
-"""
+"""admi
 Administrative functions: removal, edit
 """
 

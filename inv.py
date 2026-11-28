@@ -49,9 +49,9 @@ def _add_bom_import_parser(command_parser):
         "-F",
         "--format",
         help=f"format of file to import, possible values: {list(conf.import_format.keys())}.\
-                Default is {list(conf.import_format.keys())[1]}",
+                Default is {conf.DEFAULT_IMPORT_FORMAT}",
         required=False,
-        default=list(conf.import_format.keys())[1],  # easyEDA
+        default=conf.DEFAULT_IMPORT_FORMAT,  #csv_LCSC
     )
     cli_import_bom.add_argument(
         "-e",
@@ -109,12 +109,13 @@ def _add_bom_import_parser(command_parser):
         action="store_true",
     )
     cli_import_bom.add_argument(
-        "--csv_template",
-        help="""Save template csv with all columns to a file.
-                Default is './template.csv'""",
+        "--template",
+        help="""Save template file <TEMPLATE>.[xls|csv] with all columns to a file.
+                Use --format to select format.
+                Default is './template_<format>.[csv,xls]'""",
         required=False,
         nargs="?",
-        const="./template.csv",
+        const="./template",
         default=None,
     )
     cli_import_bom.set_defaults(func=bom_import)
@@ -147,9 +148,9 @@ def _add_shop_cart_import_parser(command_parser):
         "-F",
         "--format",
         help=f"format of file to import, possible values: {list(conf.import_format.keys())}.\
-                Default is {list(conf.import_format.keys())[0]}",
+                Default is {conf.DEFAULT_IMPORT_FORMAT}",
         required=False,
-        default=list(conf.import_format.keys())[0],  # LCSC
+        default=conf.DEFAULT_IMPORT_FORMAT,  # csv_LCSC
     )
     cli_import_cart.add_argument(
         "-e",
@@ -186,11 +187,13 @@ def _add_shop_cart_import_parser(command_parser):
         action="store_true",
     )
     cli_import_cart.add_argument(
-        "--csv_template",
-        help="Save template csv with all columns to a file. Default is './template.csv'",
+        "--template",
+        help="""Save template file <TEMPLATE>.[xls|csv] with all columns to a file.
+                Use --format to select format.
+                Default is './template_<format>.[csv,xls]'""",
         required=False,
         nargs="?",
-        const="./template.csv",
+        const="./template",
         default=None,
     )
     cli_import_cart.set_defaults(func=shop_import)
@@ -273,9 +276,9 @@ def _add_stock_parser(command_parser):
         "-F",
         "--format",
         help=f"format of file to import, possible values: {list(conf.import_format.keys())}.\
-                Default is {list(conf.import_format.keys())[4]}",
+                Default is {conf.DEFAULT_IMPORT_FORMAT}",
         required=False,
-        default=list(conf.import_format.keys())[4],  # csv_LCSC
+        default=conf.DEFAULT_IMPORT_FORMAT,  # csv_LCSC
     )
     cli_stock.add_argument(
         "-o",
@@ -368,10 +371,14 @@ def _add_stock_parser(command_parser):
         action="store_true",
     )
     cli_stock.add_argument(
-        "--csv_template",
-        help="Save template csv with all columns to a file. Default is './template.csv'",
+        "--template",
+        help="""Save template file <TEMPLATE>.[xls|csv] with all columns to a file.
+                Use --format to select format.
+                Default is './template_<format>.[csv,xls]'""",
+        required=False,
         nargs="?",
-        const="./template.csv",
+        const="./template",
+        default=None,
     )
     cli_stock.add_argument(
         "--fzf",

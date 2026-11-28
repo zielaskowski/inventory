@@ -184,8 +184,8 @@ format_data_for_fzf | fzf --ansi \
 	# keep header line
 	# preview location
 	# generate_preview(): split each column into new line
-	# add border (necessery to allow labels)
-	# add lables describing bindkeys
+	# add border (necessary to allow labels)
+	# add labels describing bindkeys
 	# label position
 	# key bindings
 

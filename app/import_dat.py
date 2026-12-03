@@ -5,10 +5,11 @@ also commits
 
 import os
 import sys
+import warnings
 from argparse import Namespace
 
 import pandas as pd
-from pandas.errors import EmptyDataError, ParserError
+from pandas.errors import EmptyDataError, ParserError, ParserWarning
 
 import conf.config as conf
 from app import sql
@@ -107,19 +108,27 @@ def bom_import(args: Namespace) -> None:
 def import_csv(file: str, data_format: str) -> pd.DataFrame:
     """import csv using format described in config.py"""
     msg.import_file(file, data_format)
+    read_kwargs = {
+        k: v
+        for k, v in conf.import_format[data_format].items()
+        if k not in conf.IMPORT_FORMAT_SPECIAL_KEYS
+    }
     try:
-        new_bom = pd.read_csv(
-            file,
-            **{
-                k: v
-                for k, v in conf.import_format[data_format].items()
-                if k not in conf.IMPORT_FORMAT_SPECIAL_KEYS
-            },
-        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ParserWarning)
+            new_bom = pd.read_csv(file, **read_kwargs)
+    except ParserWarning as err:
+        if "Length of header" in str(err):
+            msg.unknown_import(err)
+            return pd.DataFrame()
+        raise
     except ParserError as err:
         msg.unknown_import(err)
         return pd.DataFrame()
     except EmptyDataError as err:
+        msg.unknown_import(err)
+        return pd.DataFrame()
+    except UnicodeDecodeError as err:
         msg.unknown_import(err)
         return pd.DataFrame()
     return new_bom.copy()

@@ -258,7 +258,7 @@ import_format = {
     "LCSC": {
         "file_ext": ["xls", "xlsx"],
         "header": 4,
-        "index_col": None,
+        "index_col":None,
         "na_values": "-",
         "cols": {  # lower case only, align with sql_scheme.jsonc
             "lcsc#.1": "shop_id",
@@ -281,7 +281,7 @@ import_format = {
     "easyEDA": {
         "file_ext": ["xls", "xlsx"],
         "header": 0,
-        "index_col": None,
+        "index_col":None,
         "na_values": "-",
         "cols": {  # lower case only, align with sql_scheme.jsonc
             "quantity": "qty",
@@ -301,7 +301,7 @@ import_format = {
     "mouser": {
         "file_ext": ["xls", "xlsx"],
         "header": 8,
-        "index_col": None,
+        "index_col":None,
         "na_values": "-",
         "cols": {  # lower case only, align with sql_scheme.jsonc
             "mouser no": "shop_id",
@@ -321,7 +321,7 @@ import_format = {
     "csv": {
         "file_ext": ["csv"],
         "header": 0,
-        "index_col": None,
+        "index_col":False,
         "na_values": "-",
         "dtype": {"qty": "Int64", "price": "float64"},
         "func": None,
@@ -329,7 +329,7 @@ import_format = {
     "csv_LCSC": {
         "file_ext": ["csv"],
         "header": 0,
-        "index_col": None,
+        "index_col":False,
         "na_values": "-",
         "cols": {
             "manufacture part number": "device_id",

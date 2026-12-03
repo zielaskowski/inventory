@@ -433,3 +433,52 @@ def test_stock_import_overwrite_no_existing_data(db_setup, cli, tmpdir):
     stock1 = getDF(tab="STOCK", follow=True)
     assert stock1.loc[stock1[DEV_ID] == "dev1", STOCK_QTY].iloc[0] == 10
     assert stock1.loc[stock1[DEV_ID] == "dev2", STOCK_QTY].iloc[0] == 20
+
+
+def test_stock_import_index_column(db_setup, cli, tmpdir, capsys):
+    """simulate `inv stock -f test.csv -F csv` with ./test.csv"""
+    csv_content = (
+        "device_id,device_manufacturer,stock_qty,dev_category1,dev_category2,"
+        "device_description,package\n"
+        "330uF,SUNTAN,25,Capacitors,Through Hole Aluminum Electrolitic Capacitors,"
+        "330uF 50V +/-20% Through Hole; Aluminum electrolytic capacitor TS14  "
+        "10*17mm;  -55...+105degC; 2000h; RoHS,Through Hole\n"
+    )
+
+    test_file = tmpdir.join("test.csv")
+    with open(test_file, "w", encoding="UTF8") as f:
+        f.write(csv_content)
+
+    # no -d: default directory is '.', i.e. tmpdir from db_setup
+    args = cli.parse_args(["stock", "-f", "test.csv", "-F", "csv"])
+    stock_import(args)
+
+    stock = getDF(tab="STOCK", follow=True)
+    assert len(stock) == 1
+    assert stock.loc[stock[DEV_ID] == "330uF", DEV_MAN].iloc[0] == "SUNTAN"
+    assert stock.loc[stock[DEV_ID] == "330uF", STOCK_QTY].iloc[0] == 25
+
+    out, _ = capsys.readouterr()
+    assert "importing file: test.csv" in out.lower()
+
+def test_stock_import_number_column(db_setup, cli, tmpdir, capsys):
+    """simulate `inv stock -f test.csv -F csv` with ./test.csv"""
+    csv_content = (
+        "device_id,device_manufacturer,stock_qty,dev_category1,dev_category2,"
+        "device_description,package\n"
+        "330uF,SUNTAN,25,Capacitors,Through Hole Aluminum Electrolitic Capacitors,"
+        "330uF 50V +/-20% Through Hole, Aluminum electrolytic capacitor TS14  "
+        "10*17mm;  -55...+105degC; 2000h; RoHS,Through Hole\n"
+    )
+
+    test_file = tmpdir.join("test.csv")
+    with open(test_file, "w", encoding="UTF8") as f:
+        f.write(csv_content)
+
+    # no -d: default directory is '.', i.e. tmpdir from db_setup
+    args = cli.parse_args(["stock", "-f", "test.csv", "-F", "csv"])
+    stock_import(args)
+
+    out, _ = capsys.readouterr()
+    assert "importing file: test.csv" in out.lower()
+    assert "length of header or names does not match" in out.lower()
